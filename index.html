@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Operation: Valentine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: #ff4fa3;
+    font-family: "Courier New", monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Cinematic background */
+#bg {
+    position: fixed;
+    inset: 0;
+    background:
+        linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.9)),
+        url("img1.jpg"),
+        url("img2.jpg"),
+        url("img3.jpg");
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: overlay;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    z-index: 1;
+}
+
+.glitch {
+    animation: glitch 0.15s infinite alternate;
+}
+
+@keyframes glitch {
+    from { filter: contrast(1.1) brightness(1); }
+    to { filter: contrast(1.4) brightness(0.9); }
+}
+
+.terminal {
+    width: 95%;
+    max-width: 720px;
+    border: 1px solid #ff4fa3;
+    box-shadow: 0 0 20px #ff4fa3;
+    padding: 20px;
+    background: rgba(0,0,0,0.85);
+    z-index: 2;
+}
+
+.line {
+    margin: 6px 0;
+    white-space: pre-wrap;
+    font-size: 14px;
+}
+
+button, input {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    background: black;
+    border: 1px solid #ff4fa3;
+    color: #ff4fa3;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #ff4fa3;
+    color: black;
+    cursor: pointer;
+}
+
+.menu {
+    border-top: 1px dashed #ff4fa3;
+    margin-top: 20px;
+    padding-top: 20px;
+}
+
+.blink {
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+/* Start overlay */
+#startScreen {
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: #ff4fa3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    cursor: pointer;
+    font-size: 20px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="bg"></div>
+<div class="terminal" id="terminal"></div>
+<div id="startScreen">CLICK ANYWHERE TO START THE MISSION</div>
+
+<!-- Audio -->
+<audio id="typeSound" src="https://assets.mixkit.co/sfx/preview/mixkit-keyboard-typing-1386.mp3"></audio>
+<audio id="alertSound" src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-tone-996.mp3"></audio>
+<audio id="heartSound" src="https://assets.mixkit.co/sfx/preview/mixkit-heartbeat-fast-483.mp3"></audio>
+
+<script>
+const terminal = document.getElementById("terminal");
+const bg = document.getElementById("bg");
+const typeSound = document.getElementById("typeSound");
+const alertSound = document.getElementById("alertSound");
+const heartSound = document.getElementById("heartSound");
+const startScreen = document.getElementById("startScreen");
+
+typeSound.volume = 0.2;
+alertSound.volume = 0.3;
+heartSound.volume = 0.5;
+
+/* Typewriter effect */
+function typeLine(text, speed = 35, callback) {
+    let i = 0;
+    const line = document.createElement("div");
+    line.className = "line";
+    terminal.appendChild(line);
+
+    const interval = setInterval(() => {
+        line.textContent += text.charAt(i);
+        typeSound.currentTime = 0;
+        typeSound.play().catch(()=>{});
+        i++;
+        if (i >= text.length) {
+            clearInterval(interval);
+            if (callback) setTimeout(callback, 250);
+        }
+    }, speed);
+}
+
+/* Start sequence after first click */
+startScreen.addEventListener('click', () => {
+    startScreen.style.display = 'none';
+    typeSound.play().catch(()=>{});
+    alertSound.play().catch(()=>{});
+    heartSound.play().catch(()=>{});
+    startMission();
+});
+
+function startMission() {
+    typeLine(">> INITIALIZING VALENTINE PROTOCOL...");
+    typeLine(">> TARGET IDENTIFIED: JAGBANO");
+    typeLine(">> CLEARANCE LEVEL: TOP SECRET");
+    typeLine(">> BEGINNING NETWORK TRACE...", 35, fakeTrace);
+}
+
+function fakeTrace() {
+    const lines = [
+        "1  192.168.0.1        12 ms",
+        "2  10.32.14.7         28 ms",
+        "3  gotham.spynet      56 ms",
+        "4  classified.node    73 ms",
+        ">> TRACE COMPLETE",
+        ">> DO YOU ACCEPT THE CHALLENGE?"
+    ];
+    let i = 0;
+    const loop = () => {
+        if (i < lines.length) {
+            typeLine(lines[i++], 25, loop);
+        } else showButtons();
+    };
+    loop();
+}
+
+function showButtons() {
+    ["YES", "NO"].forEach(choice => {
+        const btn = document.createElement("button");
+        btn.textContent = choice;
+        btn.onclick = choice === "YES" ? accept : decline;
+        terminal.appendChild(btn);
+    });
+}
+
+function accept() {
+    alertSound.play();
+    typeLine(">> ACCESS REQUIRES VERIFICATION");
+    typeLine(">> SOLVE THE RIDDLE:");
+    typeLine("I'm cracked before I'm eaten,");
+    typeLine("I'm often served at night,");
+    typeLine("On Valentine's I'm fancy,");
+    typeLine("With candles burning bright.", 35, showInput);
+}
+
+function showInput() {
+    const wrapper = document.createElement("div");
+
+    const input = document.createElement("input");
+    input.placeholder = "enter answer...";
+    input.autocomplete = "off";
+
+    const btn = document.createElement("button");
+    btn.textContent = "SUBMIT";
+
+    wrapper.appendChild(input);
+    wrapper.appendChild(btn);
+    terminal.appendChild(wrapper);
+
+    function submitAnswer() {
+        const answer = input.value.trim().toLowerCase();
+        if (answer === "steak") {
+            unlock();
+        } else {
+            alertSound.play();
+            typeLine(">> ACCESS DENIED");
+        }
+    }
+
+    btn.onclick = submitAnswer;
+    input.addEventListener("keydown", e => {
+        if (e.key === "Enter") submitAnswer();
+    });
+    input.focus();
+}
+
+function unlock() {
+    heartSound.play();
+    bg.style.opacity = "1";
+    bg.classList.add("glitch");
+
+    typeLine(">> ACCESS GRANTED");
+    typeLine(">> GPS LOCKED: YOUR LOCATION CONFIRMED 😈");
+    typeLine(">> VALENTINE MENU UNLOCKED");
+
+    const menu = document.createElement("div");
+    menu.className = "menu";
+    menu.innerHTML = `
+        <div class="line"><strong>STARTER</strong></div>
+        <div class="line">- Whipped feta with hot honey & grilled flatbread</div>
+
+        <div class="line"><strong>MAIN</strong></div>
+        <div class="line">- Steak</div>
+        <div class="line">- Creamy garlic mash</div>
+
+        <div class="line"><strong>DESSERT</strong></div>
+        <div class="line">- Molten chocolate lava cake</div>
+        <div class="line">- Strawberries & whipped cream</div>
+
+        <div class="line blink">>> DINNER AT 19:00 ❤️</div>
+    `;
+    terminal.appendChild(menu);
+}
+
+function decline() {
+    alertSound.play();
+    typeLine(">> YOU HAVE CHOSEN... POORLY");
+    typeLine(">> THIS MESSAGE WILL SELF DESTRUCT 💣");
+}
+</script>
+
+</body>
+</html>
