@@ -22,14 +22,7 @@ body {
 #bg {
     position: fixed;
     inset: 0;
-    background:
-        linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.9)),
-        url("img1.jpg"),
-        url("img2.jpg"),
-        url("img3.jpg");
-    background-size: cover;
-    background-position: center;
-    background-blend-mode: overlay;
+    background: url("img1.jpg") center/cover no-repeat;
     opacity: 0;
     transition: opacity 1.5s ease;
     z-index: 1;
@@ -267,6 +260,24 @@ function decline() {
     typeLine(">> YOU HAVE CHOSEN... POORLY");
     typeLine(">> THIS MESSAGE WILL SELF DESTRUCT 💣");
 }
+
+/* -----------------------
+   BACKGROUND IMAGE SLIDESHOW
+------------------------ */
+const bgImages = ["img1.jpg", "img2.jpg", "img3.jpg"];
+let currentBg = 0;
+
+function cycleBackground() {
+    currentBg = (currentBg + 1) % bgImages.length;
+    bg.style.opacity = 0; // fade out
+    setTimeout(() => {
+        bg.style.backgroundImage = `url("${bgImages[currentBg]}")`;
+        bg.style.opacity = 1; // fade in
+    }, 500); // match fade duration
+}
+
+// Start cycling backgrounds every 5 seconds
+setInterval(cycleBackground, 5000);
 </script>
 
 </body>
