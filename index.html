@@ -108,9 +108,9 @@ button:hover {
 <div id="startScreen">CLICK ANYWHERE TO START THE MISSION</div>
 
 <!-- Audio -->
+<audio id="heartSound" src="https://assets.mixkit.co/sfx/preview/mixkit-heartbeat-fast-483.mp3" autoplay loop></audio>
 <audio id="typeSound" src="https://assets.mixkit.co/sfx/preview/mixkit-keyboard-typing-1386.mp3"></audio>
 <audio id="alertSound" src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-tone-996.mp3"></audio>
-<audio id="heartSound" src="https://assets.mixkit.co/sfx/preview/mixkit-heartbeat-fast-483.mp3"></audio>
 
 <script>
 const terminal = document.getElementById("terminal");
@@ -120,9 +120,10 @@ const alertSound = document.getElementById("alertSound");
 const heartSound = document.getElementById("heartSound");
 const startScreen = document.getElementById("startScreen");
 
-typeSound.volume = 0.2;
-alertSound.volume = 0.3;
-heartSound.volume = 0.5;
+/* Set volumes */
+heartSound.volume = 0.9;  // heartbeat half volume
+typeSound.volume = 0.5;   // subtle typing
+alertSound.volume = 0.3;  // alert sound
 
 /* Typewriter effect */
 function typeLine(text, speed = 35, callback) {
@@ -133,9 +134,14 @@ function typeLine(text, speed = 35, callback) {
 
     const interval = setInterval(() => {
         line.textContent += text.charAt(i);
-        typeSound.currentTime = 0;
-        typeSound.play().catch(()=>{});
         i++;
+
+        // Only play typing sound if user has interacted
+        if (!typeSound.paused) {
+            typeSound.currentTime = 0;
+            typeSound.play().catch(()=>{});
+        }
+
         if (i >= text.length) {
             clearInterval(interval);
             if (callback) setTimeout(callback, 250);
@@ -146,9 +152,6 @@ function typeLine(text, speed = 35, callback) {
 /* Start sequence after first click */
 startScreen.addEventListener('click', () => {
     startScreen.style.display = 'none';
-    typeSound.play().catch(()=>{});
-    alertSound.play().catch(()=>{});
-    heartSound.play().catch(()=>{});
     startMission();
 });
 
@@ -282,4 +285,5 @@ setInterval(cycleBackground, 5000);
 
 </body>
 </html>
+
 
